@@ -1,4 +1,4 @@
-# v.0.5.5
+# v.0.5.7
 
 import socket
 import requests as _requests
@@ -61,23 +61,28 @@ class URL(object):
             urldata.raise_for_status()
         except _requests.exceptions.ConnectionError as e:
             loglines.append('site unreachable at ' + theurl)
-            loglines.append(e)
+            loglines.append(type(e).__name__)
             bad_r = True
         except _requests.exceptions.Timeout as e:
             loglines.append('timeout error while downloading from ' + theurl)
-            loglines.append(e)
+            loglines.append(type(e).__name__)
             bad_r = True
         except socket.timeout as e:
             loglines.append('timeout error while downloading from ' + theurl)
-            loglines.append(e)
+            loglines.append(type(e).__name__)
             bad_r = True
         except _requests.exceptions.HTTPError as e:
             loglines.append('HTTP Error while downloading from ' + theurl)
-            loglines.append(e)
+            loglines.append(type(e).__name__)
+            loglines.append('HTTP status %s' % e.response.status_code)
             bad_r = True
         except _requests.exceptions.RequestException as e:
             loglines.append('unknown error while downloading from ' + theurl)
-            loglines.append(e)
+            loglines.append(type(e).__name__)
+            bad_r = True
+        except UnicodeError as e:
+            loglines.append('invalid character in the request to ' + theurl)
+            loglines.append(type(e).__name__)
             bad_r = True
         if bad_r:
             return False, loglines, ''
